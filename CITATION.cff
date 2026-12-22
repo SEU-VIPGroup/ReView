@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: If you use this code, please cite the paper.
+title: "Give the Policy Its View Back: Recovering Frozen Visuomotor Policies from Camera Drift"
+type: software
+license: MIT
+repository-code: "https://github.com/SEU-VIPGroup/ReView"
+authors:
+  - family-names: Zhuang
+    given-names: Qiyuan
+    affiliation: Southeast University
+  - family-names: Dai
+    given-names: Meipo
+    affiliation: Southeast University
+  - family-names: Shuai
+    given-names: Ying-Jie
+    affiliation: Southeast University
+  - family-names: Xu
+    given-names: He-Yang
+    affiliation: Southeast University
+  - family-names: Wang
+    given-names: Yijun
+    affiliation: Southeast University
+  - family-names: Wei
+    given-names: Xiu-Shen
+    affiliation: Southeast University
+preferred-citation:
+  type: conference-paper
+  title: "Give the Policy Its View Back: Recovering Frozen Visuomotor Policies from Camera Drift"
+  authors:
+    - family-names: Zhuang
+      given-names: Qiyuan
+      affiliation: Southeast University
+    - family-names: Dai
+      given-names: Meipo
+      affiliation: Southeast University
+    - family-names: Shuai
+      given-names: Ying-Jie
+      affiliation: Southeast University
+    - family-names: Xu
+      given-names: He-Yang
+      affiliation: Southeast University
+    - family-names: Wang
+      given-names: Yijun
+      affiliation: Southeast University
+    - family-names: Wei
+      given-names: Xiu-Shen
+      affiliation: Southeast University
+  collection-title: International Conference on Learning Representations
+  year: 2027

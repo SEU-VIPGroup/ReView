@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "review-alignment"
+version = "1.0.0"
+description = "Reference-based input alignment for frozen visuomotor policies"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["torch>=2.0", "numpy"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "h5py", "opencv-python-headless", "torchvision"]
+robomimic = [
+  "robomimic==0.5.0", "robosuite==1.5.1", "mujoco==3.9.0",
+  "torchvision", "h5py", "scipy", "imageio", "imageio-ffmpeg", "opencv-python",
+]
+
+[project.scripts]
+review-fit = "review.cli:main"
+review-dp-train = "review.robomimic.train:main"
+review-dp-eval = "review.robomimic.benchmark:main"
+
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/*"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["review*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
