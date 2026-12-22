@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReView · Give the Policy Its View Back</title>
+<meta name="theme-color" content="#1c1a18">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ReView recovers frozen visuomotor policies from camera drift with a six-parameter image warp. ICLR 2027.">
+<meta property="og:title" content="Give the Policy Its View Back">
+<meta property="og:description" content="Recovering Frozen Visuomotor Policies from Camera Drift. ICLR 2027.">
+<meta property="og:image" content="https://seu-vipgroup.github.io/ReView/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ReView restores the camera view of a robot picking up a can.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seu-vipgroup.github.io/ReView/">
+<link rel="canonical" href="https://seu-vipgroup.github.io/ReView/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="scene" id="scene" aria-hidden="true">
+    <img id="room" src="media/hero.webp" srcset="media/hero-m.webp 1420w, media/hero.webp 2840w" sizes="(max-width:900px) 170vw, 1700px" alt="" draggable="false">
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <nav aria-label="Main">
+    <a class="mark" href="#top"><img width="30" height="30" alt="" src="media/icon.svg">ReView</a>
+    <div>
+      <a href="#rollouts">Rollouts</a><a href="#method">Method</a><a href="#range">Drift</a><a href="#results">Results</a><a href="#robot">Real robot</a>
+    </div>
+  </nav>
+
+  <div class="finder" id="finder" tabindex="0" role="application" aria-label="Policy camera view. Drag or use the arrow keys to move the camera.">
+    <div class="readout" aria-hidden="true"><span id="state">Policy view</span><span>76 × 76 px</span></div>
+    <svg id="overlay" viewBox="-1000 -1000 2000 2000" aria-hidden="true">
+      <defs><pattern id="hatch" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="36" height="36" fill="#1c1a18"/><path d="M0 0V36" stroke="#3a3733" stroke-width="10"/></pattern></defs>
+      <path id="void" fill="url(#hatch)" fill-rule="evenodd"/>
+      <g id="ghost" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"></g>
+    </svg>
+    <i></i><i></i><i></i><i></i>
+  </div>
+
+  <div class="title">
+    <p class="eyebrow">ICLR 2027</p>
+    <h1>Give the Policy<br>Its View Back</h1>
+    <p class="sub">Recovering Frozen Visuomotor Policies from Camera Drift</p>
+    <p class="authors">Qiyuan Zhuang, Meipo Dai, Ying-Jie Shuai, He-Yang Xu, Yijun Wang, Xiu-Shen Wei</p>
+    <p class="affil">Southeast University</p>
+    <p class="links"><a class="btn" href="https://github.com/SEU-VIPGroup/ReView"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .7A11.6 11.6 0 0 0 8.3 23.3c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1 1.9 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0c2.3-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.5.4.9 1.1.9 2.2v3.1c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg>Code</a><a class="btn line" href="#cite"><span aria-hidden="true">{ }</span>BibTeX</a><span>arXiv coming soon</span></p>
+  </div>
+
+  <div class="panel">
+    <div class="fitline">
+      <button id="bump" class="btn" type="button">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M6 8l-4 4 4 4m10 2-4 4-4-4m10-2 4-4-4-4"/></svg>
+        Bump camera
+      </button>
+      <button id="toggle" class="btn line" type="button" hidden>Show drift</button>
+      <p id="hint">or drag the view</p>
+      <button id="reset" type="button" aria-label="Reset camera" title="Reset camera" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>
+      </button>
+    </div>
+    <div class="trace"><p id="status" role="status">ReView-pix fits a warp to a synthetic shift in your browser.</p>
+    <svg id="spark" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true" hidden><path/><circle r="0"/></svg></div>
+  </div>
+  <a class="down" href="#overview"><span aria-hidden="true">↓</span> Explore</a>
+</header>
+
+<main id="overview">
+<section class="band lead">
+  <p class="big">Move the camera by just a few centimeters and a trained robot can miss its grasp.</p>
+  <div>
+    <p>Across six tasks, Diffusion Policy succeeds in 86% of trials with the original camera. With shifts of up to 10 cm and rotations of up to 10°, success falls to 34%. ReView brings it back to 62% without changing the policy.</p>
+    <p>ReView fits a six-parameter image warp using 16 demonstration frames and four reset images from the moved camera. It needs no paired images, camera poses, depth, actions or robot rollouts. The same warp corrects every incoming frame.</p>
+    <p class="fine">The interactive demo above uses ReView-pix, a variant that matches pixels. The main method matches the policy’s visual features.</p>
+  </div>
+</section>
+
+<section class="band" id="rollouts">
+  <p class="section-label"><span>01</span> Paired rollouts</p>
+    <div class="head">
+    <h2>Same policy, same start, moved camera</h2>
+    <div class="tabs" id="rolltabs" role="group" aria-label="Task"></div>
+  </div>
+  <figure class="pair">
+    <video id="pairVideo" muted playsinline preload="auto"></video>
+    <figcaption>
+      <div><b class="k0">No adaptation</b><span>Failure</span></div>
+      <div><b class="k1">ReView</b><span>Success</span></div>
+    </figcaption>
+  </figure>
+  <div class="transport">
+    <button id="pause" class="btn" type="button">Play</button>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Paired video position">
+    <span id="time"></span>
+    <button id="speed" type="button" aria-label="Playback speed">1×</button>
+  </div>
+  <p class="note"><span id="rollnote"></span> Each pair shows the first recorded start with different outcomes for that camera. We render the policy views at higher resolution and hold the final frame of the shorter run.</p>
+</section>
+
+<section class="dark" id="method">
+  <div class="band">
+    <p class="section-label"><span>02</span> Method</p>
+    <div class="head">
+      <h2>How the warp is fitted</h2>
+      <p>ReView warps the frames from the moved camera, passes them through the policy's early layers, averages the feature maps and compares the result with the average from the demonstrations. Gradient descent on the six warp parameters closes the gap.</p>
+    </div>
+    <div class="tiles">
+      <figure><div class="crop" id="fitview"><img src="media/can-L2-sensor.webp" alt="Can task seen from the moved camera, corrected step by step" loading="lazy"></div><figcaption>Moved camera, warped<span class="thumbs"><img src="media/reset0.webp" alt=""><img src="media/reset1.webp" alt=""><img src="media/reset2.webp" alt=""><img src="media/reset3.webp" alt=""></span><small>Four reset frames are used for the fit</small></figcaption></figure>
+      <figure><canvas id="fa" width="19" height="19" role="img" aria-label="Mean feature map of the warped frames"></canvas><figcaption>Its mean feature map</figcaption></figure>
+      <figure><canvas id="fb" width="19" height="19" role="img" aria-label="Mean feature map of the demonstrations"></canvas><figcaption>Demonstration mean feature map<span class="sheet"><img src="media/demos.webp" alt="First frames of 16 demonstrations"></span><small>First frames of 16 demonstrations</small></figcaption></figure>
+      <figure><canvas id="fc" width="19" height="19" role="img" aria-label="Mismatch between the two feature maps"></canvas><figcaption>Mismatch</figcaption></figure>
+    </div>
+    <div class="scrub">
+      <button class="btn light" id="play" type="button">Play</button>
+      <div class="track"><svg id="losschart" aria-hidden="true"></svg><input id="step" type="range" min="0" max="200" value="0" aria-label="Optimization step"></div>
+      <output id="stepout" for="step"></output>
+    </div>
+    <p class="note">We recorded this fit on Can with Diffusion Policy at 5–7&nbsp;cm and 5–7° of drift. The curve shows the loss for the best of three starts. Feature maps show channel averages every four steps. A full fit takes about 24 seconds on a shared RTX&nbsp;4090.</p>
+  </div>
+</section>
+
+<section class="band" id="range">
+  <p class="section-label"><span>03</span> Drift explorer</p>
+    <div class="head"><h2>How much movement it can undo</h2></div>
+  <div class="explore">
+    <div class="compare" id="compare">
+      <img id="cb" alt="Corrected view"><div class="over"><img id="ca" alt="View from the moved camera"></div>
+      <span class="tag l">Moved</span><span class="tag r">Corrected</span>
+      <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Wipe between the moved and the corrected view">
+      <div class="bar" aria-hidden="true"></div>
+    </div>
+    <div class="side">
+      <div class="tabs" id="tasktabs" role="group" aria-label="Task"></div>
+      <label class="lvl" for="level"><span>Camera moved by</span><strong id="lvlname"></strong></label>
+      <input id="level" type="range" min="0" max="5" step="1" value="2">
+      <div id="ticks" aria-hidden="true"></div>
+      <div class="bars" id="lvlbars"></div>
+      <p id="lvlnote"></p>
+      <p id="rejected" hidden>The fit shown here failed the geometry check. For this camera, the policy used the uncorrected image.</p>
+      <figure class="ref"><img id="cn" alt="Training view"><figcaption>Training view</figcaption></figure>
+    </div>
+  </div>
+  <p class="note">Drag the divider to compare views at one camera position per level. Success rates are for Diffusion Policy over five camera positions, 125 trials per bar.</p>
+</section>
+
+<section class="band" id="results">
+  <p class="section-label"><span>04</span> Simulation results</p>
+    <div class="head">
+    <h2>Success rate as the camera moves further</h2>
+    <div class="tabs" id="simtabs" role="group" aria-label="Benchmark"></div>
+  </div>
+  <p class="legend"><span class="k1">ReView</span><span class="k0">No adaptation</span><span class="kn">Original camera</span></p>
+  <div class="multiples" id="charts"></div>
+  <p class="note" id="chartnote"></p>
+  <details><summary>Per-task success rates</summary><div class="scroll"><table id="table"></table></div></details>
+</section>
+
+<section class="wood" id="geometry">
+  <div class="band">
+    <p class="section-label"><span>05</span> Geometry</p>
+    <div class="head">
+      <h2>Lining up the table is not enough</h2>
+      <p>A camera translation shifts the table and gripper by different amounts in the image. We used the simulator’s camera poses to align the table. The cube returns to its place, but the gripper, 16&nbsp;cm above the table, still appears displaced. ReView gives up a little accuracy on the table to bring the gripper back, and the policy succeeds more often.</p>
+    </div>
+    <div class="tabs" id="inspect" role="group" aria-label="Compare the same region in all four views">
+      <button type="button" aria-pressed="true">Full view</button>
+      <button type="button" aria-pressed="false">Gripper</button>
+      <button type="button" aria-pressed="false">Cube</button>
+    </div>
+    <div class="planes" id="planes"></div>
+    <p class="note">Diffusion Policy on PullCube. The circles mark where the left finger and the cube appear in the training view. Errors are median RMS pixel distances over three cameras at 5–7&nbsp;cm and 5–7°; success for displaced cameras is averaged over L0–L3.</p>
+  </div>
+</section>
+
+<section class="band" id="robot">
+  <p class="section-label"><span>06</span> Hardware</p>
+    <div class="head"><h2>On a real robot</h2></div>
+  <div class="real">
+    <figure class="setup"><img src="media/setup.webp" alt="Franka arm at a table with two cameras on tripods, labelled training view and testing view" loading="lazy"></figure>
+    <div>
+      <p>We trained Diffusion Policies on a Franka Research&nbsp;3 with 100 demonstrations per task, then moved the camera to three new positions per task. Taking four frames, fitting the warp and resuming the policy took at most five minutes.</p>
+      <div id="realbars"></div>
+      <p class="fine">30 trials per bar, so treat the differences as indicative.</p>
+    </div>
+  </div>
+  <div class="strips" id="strips"></div>
+</section>
+
+<section class="dark" id="cite">
+  <div class="band citeband">
+    <div><h2>Cite</h2><button class="btn light" id="copy" type="button">Copy BibTeX</button><span id="copied" role="status"></span></div>
+<pre id="bib">@inproceedings{zhuang2027review,
+  title     = {Give the Policy Its View Back: Recovering Frozen Visuomotor Policies from Camera Drift},
+  author    = {Zhuang, Qiyuan and Dai, Meipo and Shuai, Ying-Jie and Xu, He-Yang and Wang, Yijun and Wei, Xiu-Shen},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027}
+}</pre>
+  </div>
+  <footer class="band"><a href="#top">ReView &nbsp; ↑ Back to top</a><a href="https://github.com/SEU-VIPGroup/ReView">github.com/SEU-VIPGroup/ReView</a></footer>
+</section>
+</main>
+
+<script src="js/fit.js"></script>
+<script src="js/hero-data.js"></script>
+<script src="js/fit-data.js"></script>
+<script src="js/data.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
