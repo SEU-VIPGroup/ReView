@@ -1,8 +1,5 @@
 # Give the Policy Its View Back: Recovering Frozen Visuomotor Policies from Camera Drift
 
-Qiyuan Zhuang, Meipo Dai, Ying-Jie Shuai, He-Yang Xu, Yijun Wang, Xiu-Shen Wei<br>
-Southeast University
-
 **ICLR 2027** · **arXiv: coming soon**
 
 This repository contains the code for ReView, a test-time calibration method for manipulation policies whose camera has moved. ReView fits a six-parameter image warp from 16 demonstration frames and four reset images taken with the moved camera, then applies it to every incoming frame while the policy stays frozen. Over six robomimic and ManiSkill tasks, it raises average success by 28 points for Diffusion Policy, 22 for ACT, 24 for SmolVLA and 16 for π0.5.
