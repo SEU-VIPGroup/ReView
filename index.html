@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=2">
 </head>
 <body>
 
@@ -72,19 +72,23 @@
 </header>
 
 <main id="overview">
-<section class="band lead">
-  <p class="big">Move the camera by just a few centimeters and a trained robot can miss its grasp.</p>
-  <div>
-    <p>Across six tasks, Diffusion Policy succeeds in 86% of trials with the original camera. With shifts of up to 10 cm and rotations of up to 10°, success falls to 34%. ReView brings it back to 62% without changing the policy.</p>
-    <p>ReView fits a six-parameter image warp using 16 demonstration frames and four reset images from the moved camera. It needs no paired images, camera poses, depth, actions or robot rollouts. The same warp corrects every incoming frame.</p>
-    <p class="fine">The interactive demo above uses ReView-pix, a variant that matches pixels. The main method matches the policy’s visual features.</p>
-  </div>
+<section class="band lead" aria-labelledby="intro">
+  <h2 class="big" id="intro">Move the camera by just a&nbsp;few centimeters <span>and a trained&nbsp;robot can miss its grasp.</span></h2>
+  <p>ReView uses 16 demonstration frames and four reset images from the moved camera to fit a six-parameter warp. It corrects every incoming frame without changing the policy.</p>
+  <figure class="comparison">
+    <dl>
+      <div><dt>Original camera</dt><dd>86.0<span>%</span></dd></div>
+      <div><dt>Moved camera</dt><dd>34.2<span>%</span></dd></div>
+      <div><dt>With ReView</dt><dd>62.3<span>%</span></dd></div>
+    </dl>
+    <figcaption>Diffusion Policy success across six tasks with camera shifts up to 10&nbsp;cm and rotations up to&nbsp;10°.</figcaption>
+  </figure>
 </section>
 
 <section class="band" id="rollouts">
   <p class="section-label"><span>01</span> Paired rollouts</p>
-    <div class="head">
-    <h2>Same policy, same start, moved camera</h2>
+  <div class="head">
+    <h2><span>Same policy, same start,</span> <span>moved camera</span></h2>
     <div class="tabs" id="rolltabs" role="group" aria-label="Task"></div>
   </div>
   <figure class="pair">
@@ -106,14 +110,12 @@
 <section class="dark" id="method">
   <div class="band">
     <p class="section-label"><span>02</span> Method</p>
-    <div class="head">
-      <h2>How the warp is fitted</h2>
-      <p>ReView warps the frames from the moved camera, passes them through the policy's early layers, averages the feature maps and compares the result with the average from the demonstrations. Gradient descent on the six warp parameters closes the gap.</p>
-    </div>
+    <div class="head"><h2>How the warp is fitted</h2></div>
+    <p class="summary">ReView compares the mean feature maps of the warped reset images and the demonstrations using the policy’s early layers. Gradient descent adjusts the six warp parameters to reduce the mismatch. It needs no paired images, camera poses, depth, action labels or robot rollouts.</p>
     <div class="tiles">
-      <figure><div class="crop" id="fitview"><img src="media/can-L2-sensor.webp" alt="Can task seen from the moved camera, corrected step by step" loading="lazy"></div><figcaption>Moved camera, warped<span class="thumbs"><img src="media/reset0.webp" alt=""><img src="media/reset1.webp" alt=""><img src="media/reset2.webp" alt=""><img src="media/reset3.webp" alt=""></span><small>Four reset frames are used for the fit</small></figcaption></figure>
-      <figure><canvas id="fa" width="19" height="19" role="img" aria-label="Mean feature map of the warped frames"></canvas><figcaption>Its mean feature map</figcaption></figure>
-      <figure><canvas id="fb" width="19" height="19" role="img" aria-label="Mean feature map of the demonstrations"></canvas><figcaption>Demonstration mean feature map<span class="sheet"><img src="media/demos.webp" alt="First frames of 16 demonstrations"></span><small>First frames of 16 demonstrations</small></figcaption></figure>
+      <figure><div class="crop" id="fitview"><img src="media/can-L2-sensor.webp" alt="Can task seen from the moved camera, corrected step by step" loading="lazy"></div><figcaption>Warped reset frame<span class="thumbs"><img src="media/reset0.webp" alt=""><img src="media/reset1.webp" alt=""><img src="media/reset2.webp" alt=""><img src="media/reset3.webp" alt=""></span><small>Four reset frames</small></figcaption></figure>
+      <figure><canvas id="fa" width="19" height="19" role="img" aria-label="Mean feature map of the warped frames"></canvas><figcaption>Mean reset features</figcaption></figure>
+      <figure><canvas id="fb" width="19" height="19" role="img" aria-label="Mean feature map of the demonstrations"></canvas><figcaption>Mean demo features<span class="sheet"><img src="media/demos.webp" alt="First frames of 16 demonstrations"></span><small>16 demonstration frames</small></figcaption></figure>
       <figure><canvas id="fc" width="19" height="19" role="img" aria-label="Mismatch between the two feature maps"></canvas><figcaption>Mismatch</figcaption></figure>
     </div>
     <div class="scrub">
@@ -121,13 +123,13 @@
       <div class="track"><svg id="losschart" aria-hidden="true"></svg><input id="step" type="range" min="0" max="200" value="0" aria-label="Optimization step"></div>
       <output id="stepout" for="step"></output>
     </div>
-    <p class="note">We recorded this fit on Can with Diffusion Policy at 5–7&nbsp;cm and 5–7° of drift. The curve shows the loss for the best of three starts. Feature maps show channel averages every four steps. A full fit takes about 24 seconds on a shared RTX&nbsp;4090.</p>
+    <p class="note">The opening demo uses ReView-pix for pixel matching. This recording uses Diffusion Policy features on Can at 5–7&nbsp;cm and 5–7° of drift. The curve shows the loss for the best of three starts. Maps show channel averages every four steps. A full fit takes about 24 seconds on a shared RTX&nbsp;4090.</p>
   </div>
 </section>
 
 <section class="band" id="range">
   <p class="section-label"><span>03</span> Drift explorer</p>
-    <div class="head"><h2>How much movement it can undo</h2></div>
+  <div class="head"><h2>How much movement it can undo</h2></div>
   <div class="explore">
     <div class="compare" id="compare">
       <img id="cb" alt="Corrected view"><div class="over"><img id="ca" alt="View from the moved camera"></div>
@@ -151,7 +153,7 @@
 
 <section class="band" id="results">
   <p class="section-label"><span>04</span> Simulation results</p>
-    <div class="head">
+  <div class="head">
     <h2>Success rate as the camera moves further</h2>
     <div class="tabs" id="simtabs" role="group" aria-label="Benchmark"></div>
   </div>
@@ -166,13 +168,13 @@
     <p class="section-label"><span>05</span> Geometry</p>
     <div class="head">
       <h2>Lining up the table is not enough</h2>
-      <p>A camera translation shifts the table and gripper by different amounts in the image. We used the simulator’s camera poses to align the table. The cube returns to its place, but the gripper, 16&nbsp;cm above the table, still appears displaced. ReView gives up a little accuracy on the table to bring the gripper back, and the policy succeeds more often.</p>
+      <div class="tabs" id="inspect" role="group" aria-label="Compare the same region in all four views">
+        <button type="button" aria-pressed="true">Full view</button>
+        <button type="button" aria-pressed="false">Gripper</button>
+        <button type="button" aria-pressed="false">Cube</button>
+      </div>
     </div>
-    <div class="tabs" id="inspect" role="group" aria-label="Compare the same region in all four views">
-      <button type="button" aria-pressed="true">Full view</button>
-      <button type="button" aria-pressed="false">Gripper</button>
-      <button type="button" aria-pressed="false">Cube</button>
-    </div>
+    <p class="summary">When the camera translates, the table and gripper move by different amounts in the image. Aligning the table using the true camera poses brings the cube back into place. The gripper hangs 16&nbsp;cm above the table and still appears displaced. ReView balances the two to improve task success.</p>
     <div class="planes" id="planes"></div>
     <p class="note">Diffusion Policy on PullCube. The circles mark where the left finger and the cube appear in the training view. Errors are median RMS pixel distances over three cameras at 5–7&nbsp;cm and 5–7°; success for displaced cameras is averaged over L0–L3.</p>
   </div>
@@ -180,13 +182,13 @@
 
 <section class="band" id="robot">
   <p class="section-label"><span>06</span> Hardware</p>
-    <div class="head"><h2>On a real robot</h2></div>
+  <div class="head"><h2>On a real robot</h2></div>
+  <p class="summary">We trained Diffusion Policies on a Franka Research&nbsp;3 with 100 demonstrations per task, then moved the camera to three new positions per task. Taking four frames, fitting the warp and resuming the policy took at most five minutes.</p>
   <div class="real">
     <figure class="setup"><img src="media/setup.webp" alt="Franka arm at a table with two cameras on tripods, labelled training view and testing view" loading="lazy"></figure>
-    <div>
-      <p>We trained Diffusion Policies on a Franka Research&nbsp;3 with 100 demonstrations per task, then moved the camera to three new positions per task. Taking four frames, fitting the warp and resuming the policy took at most five minutes.</p>
+    <div class="robot-results">
       <div id="realbars"></div>
-      <p class="fine">30 trials per bar, so treat the differences as indicative.</p>
+      <p class="fine">30 trials per bar. Treat the differences as indicative.</p>
     </div>
   </div>
   <div class="strips" id="strips"></div>
