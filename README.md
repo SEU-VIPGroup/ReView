@@ -71,7 +71,7 @@ Level L2 moves the camera by 5–7 cm and rotates it by 5–7°. See [docs/robom
 
 ### ManiSkill
 
-[docs/maniskill.md](docs/maniskill.md) covers Diffusion Policy and ACT on PullCube, PushCube and RollBall. Demonstrations: coming soon.
+[docs/maniskill.md](docs/maniskill.md) covers Diffusion Policy and ACT on PullCube, PushCube and RollBall. The [data guide](docs/maniskill.md#data) links to the PushCube and RollBall demonstrations. The PullCube demonstrations are not included.
 
 ### SmolVLA and π0.5
 

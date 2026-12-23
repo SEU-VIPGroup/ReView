@@ -7,24 +7,34 @@ Simulation and rendering need an NVIDIA GPU with Vulkan support.
 
 ## Tasks
 
-`review/maniskill/envs/` contains the `PullCubeRand-v1`, `PushCubeRand-v1` and
-`RollBallRand-v1` variants distributed with
-[CamPoseOpensource](https://github.com/ripl/CamPoseOpensource), used with `fixed=True`.
-They differ from the official ManiSkill3 tasks of similar name: the table scene is
-rebuilt, and PushCube also requires the cube to stay on the table. Success rates are not
-comparable with the official tasks.
+The three tasks in `review/maniskill/envs/` use `fixed=True` and a rebuilt table scene.
+We use `PushCubeRand-v1` and `RollBallRand-v1` from the
+[ManiSkill revision used by CamPoseOpensource](https://github.com/ripl/ManiSkill/tree/a0e4a9edc03a1d47c3bcd44b5bc90d66669815b8/mani_skill/envs/tasks/tabletop).
+Our `PullCubeRand-v1` combines the PullCube task with the table and cameras from
+PushCubeRand. PushCube also requires the cube to stay on the table. These changes
+limit direct comparisons with the official ManiSkill3 tasks.
 
 The camera has a one-radian field of view. Frames are rendered at 252 px and box-filtered
 to 84 px; without this anti-aliasing, half-pixel shifts alone reduce PushCube success.
 
 ## Data
 
-Training starts from ManiSkill trajectories (`trajectory.h5` with `trajectory.json`) of
-these tasks, with `pd_ee_delta_pose` actions and stored environment states. We used 249
-PullCube, 550 PushCube and 568 RollBall episodes. *Download link: to be added.*
+Download `trajectory.h5` and `trajectory.json` together for each task and keep them in
+the same directory. The trajectories use `pd_ee_delta_pose` actions and include the
+environment states needed for rendering. The links below point to the original data
+from [CamPoseOpensource](https://github.com/ripl/CamPoseOpensource/blob/e0647105a0f3946581d253c55dc9fd1218fa0974/setup.sh).
+We verified both files for each linked task against the inputs used in our experiments.
+
+| Task | Episodes | Demonstrations |
+| --- | ---: | --- |
+| PushCube | 550 | [push_rand](https://drive.google.com/drive/folders/1UFrmxnU4fADCeUlEY2jnls3XH85JV6Xh) |
+| RollBall | 568 | [roll_rand](https://drive.google.com/drive/folders/1eXiqU_WJxKzS3LtbR5TaF2_lzxSGlcgo) |
+| PullCube | 249 | Separate trajectories, not included in this release |
+
+For PushCube, save both files in `demos/push_rand/` and run
 
 ```bash
-python -m review.maniskill.data --task push --demos trajectory.h5 --output data/maniskill/push
+python -m review.maniskill.data --task push --demos demos/push_rand/trajectory.h5 --output data/maniskill/push
 ```
 
 This replays the stored states and writes `cache.h5` and `cache.json` with a fixed 90/10
