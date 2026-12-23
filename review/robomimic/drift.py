@@ -15,7 +15,10 @@ def audit_pose(source, target, drift):
     p1, q1 = target
     distance = float(np.linalg.norm(p1 - p0))
     relative = quat2mat(q0).T @ quat2mat(q1)
-    angle = float(np.degrees(np.arccos(np.clip((np.trace(relative) - 1.) / 2., -1., 1.))))
+    # atan2 stays accurate at zero rotation, where arccos amplifies rounding errors.
+    sine = np.linalg.norm([relative[2, 1] - relative[1, 2], relative[0, 2] - relative[2, 0],
+                           relative[1, 0] - relative[0, 1]]) / 2.
+    angle = float(np.degrees(np.arctan2(sine, (np.trace(relative) - 1.) / 2.)))
     if not np.isclose(distance, drift.translation_m, atol=2e-6, rtol=1e-5):
         raise RuntimeError('actual camera translation differs from requested drift')
     if not np.isclose(angle, drift.rotation_deg, atol=2e-3, rtol=1e-4):

@@ -108,3 +108,15 @@ def test_support_plane_homography_matches_a_stored_camera():
     result = plane_homography((intrinsics, np.linalg.inv(nominal)), (intrinsics, np.linalg.inv(displaced)),
                               SUPPORT_PLANE_Z["can"])
     np.testing.assert_allclose(result, expected, atol=1e-7)
+
+
+def test_pose_audit_accepts_nominal_camera_and_rejects_wrong_rotation():
+    pytest.importorskip('robosuite')
+    from review.robomimic.drift import audit_pose
+    # Renormalizing this pose once gives rounding errors that arccos turns into 0.03 degrees.
+    pose = np.zeros(3), np.array([.5, -.5, .5, .5])
+    assert audit_pose(pose, pose, sample_drift('clean', 0))['rotation_deg'] < 1e-3
+    drift = sample_drift('L2', 15)
+    moved = drift.translation_m * np.asarray(drift.trans_dir), pose[1]
+    with pytest.raises(RuntimeError, match='rotation'):
+        audit_pose(pose, moved, drift)
