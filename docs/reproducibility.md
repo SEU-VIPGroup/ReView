@@ -14,6 +14,17 @@ A camera is defined by a level and a seed (`review/drift.py`). Seeds are 15--19,
 for ACT on robomimic, which uses 110--114. Methods are always paired on the same cameras
 and initial states within a policy. Across those two groups, cameras differ.
 
+## SIFT on ManiSkill
+
+For the Diffusion Policy curves in Figure 5, we evaluated SIFT with RANSAC at
+L0–L3 using the same 16 demonstration frames and four reset images per camera
+as ECC. On PullCube and PushCube, all 40 fits had fewer than eight mutual
+matches. We reused the paired no-adaptation outcomes for these cameras.
+On RollBall, all 20 fits passed and we evaluated the fitted warps over 50 trials
+per camera. The 60 `maniskill,DP,sift` rows in `results/cells.csv` include both
+outcomes. The original and released fitters agree on all 60 decisions and all
+20 accepted homographies.
+
 ## What was re-checked for this release
 
 The experiments were run with research scripts; this repository is a cleaned-up version.
